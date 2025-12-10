@@ -114,15 +114,29 @@ fi
 echo "✔ Netlify site created! ID: $SITE_ID"
 
 # -------------------------------
-# 6. SELECT FOLDER TO DEPLOY
+# 5. SELECT FOLDER TO DEPLOY
 # -------------------------------
 echo "📁 Select the folder to deploy (where index.html is)."
+echo "Example: . (current folder), build, dist, public"
 read -p "Enter folder name: " PUBLISH_DIR
 
-if [ ! -d "$PROJECT_PATH/$PUBLISH_DIR" ]; then
-    echo "❌ ERROR: Folder '$PUBLISH_DIR' does not exist!"
+# Remove leading/trailing slashes
+PUBLISH_DIR="${PUBLISH_DIR%/}"
+
+# Make full path
+FULL_PATH="$PROJECT_PATH/$PUBLISH_DIR"
+
+if [ ! -d "$FULL_PATH" ]; then
+    echo "❌ ERROR: Folder '$FULL_PATH' does not exist!"
     exit 1
 fi
+
+# Check if index.html exists
+if [ ! -f "$FULL_PATH/index.html" ]; then
+    echo "❌ ERROR: index.html not found in '$FULL_PATH'!"
+    exit 1
+fi
+
 
 # -------------------------------
 # 7. ZIP & DEPLOY TO NETLIFY
